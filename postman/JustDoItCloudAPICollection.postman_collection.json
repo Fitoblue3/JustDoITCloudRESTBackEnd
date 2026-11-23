@@ -53,6 +53,20 @@
           "response": []
         },
         {
+          "name": "Get User by Username",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/by-username/{{username}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "by-username", "{{username}}"]
+            },
+            "description": "Obtiene un usuario por su nombre de usuario; no autentica."
+          },
+          "response": []
+        },
+        {
           "name": "Create User",
           "request": {
             "method": "POST",
@@ -64,7 +78,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userName\": \"ana_soto\",\n  \"name\": \"Ana Soto\",\n  \"email\": \"asoto@example.com\",\n  \"type\": \"REGULAR\"\n}",
+              "raw": "{\n  \"username\": \"ana_soto\",\n  \"name\": \"Ana Soto\",\n  \"email\": \"asoto@example.com\",\n  \"type\": \"REGULAR\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -82,7 +96,7 @@
                 "users"
               ]
             },
-            "description": "Crea un nuevo usuario. Ajusta userName y demás campos según necesites. Devuelve el usuario creado."
+            "description": "Crea un nuevo usuario. Ajusta username y demás campos según necesites. Devuelve el usuario creado."
           },
           "response": []
         },
@@ -319,6 +333,10 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "ana_soto"
     },
     {
       "key": "userId",

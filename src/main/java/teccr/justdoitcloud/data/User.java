@@ -2,19 +2,32 @@ package teccr.justdoitcloud.data;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
+@Table("users")
 public class User {
+    @Id
+    @Column("id")
     private Long id;
-    private String userName;
+    @Column("user_name")
+    private String username;
+    @Column("name")
     private String name;
+    @Column("email")
     private String email;
+    @Column("type")
     private Type type;
     @JsonIgnore // No incluir esta propiedad en las respuestas JSON de la API
+    @Transient
     private List<Task> tasks;
+    @Column("created_at")
     private LocalDateTime createdAt;
 
     public enum Type {

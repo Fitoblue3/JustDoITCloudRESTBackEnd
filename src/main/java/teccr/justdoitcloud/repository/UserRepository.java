@@ -1,14 +1,10 @@
 package teccr.justdoitcloud.repository;
 
+import org.springframework.data.repository.CrudRepository;
 import teccr.justdoitcloud.data.User;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository {
-    List<User> findAll();
-    Optional<User> findById(Long id);
-    Optional<User> findByUserName(String userName);
-    User save(User user);
-    void deleteById(Long id);
+public interface UserRepository extends CrudRepository<User, Long> {
+    Optional<User> findByUsername(String username);
 }

@@ -1,14 +1,10 @@
 package teccr.justdoitcloud.repository;
 
+import org.springframework.data.repository.CrudRepository;
 import teccr.justdoitcloud.data.Task;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface TaskRepository {
-    List<Task> findAll();
-    Optional<Task> findById(Long id);
+public interface TaskRepository extends CrudRepository<Task, Long> {
     List<Task> findByUserId(Long userId);
-    Task save(Task task);
-    void deleteById(Long id);
 }

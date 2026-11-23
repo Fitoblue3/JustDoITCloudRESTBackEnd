@@ -20,18 +20,11 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    /**
-     * Authenticate a user by username. For initial purposes this only looks
-     * up the user by username and returns it if present.
-     *
-     * @param username the username to authenticate
-     * @return Optional containing the User if found
-     */
-    public Optional<User> authenticate(String username) {
+    public Optional<User> getUserByUsername(String username) {
         if (username == null || username.trim().isEmpty()) {
             return Optional.empty();
         }
-        return userRepository.findByUserName(username.trim());
+        return userRepository.findByUsername(username.trim());
     }
 
     public Iterable<User> getAllUsers() {
