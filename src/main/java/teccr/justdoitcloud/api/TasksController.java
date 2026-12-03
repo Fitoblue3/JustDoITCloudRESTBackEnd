@@ -1,10 +1,12 @@
 package teccr.justdoitcloud.api;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import teccr.justdoitcloud.data.Task;
 import teccr.justdoitcloud.data.User;
+import teccr.justdoitcloud.exceptions.ForbiddenTaskAccessException;
 import teccr.justdoitcloud.service.TaskService;
 
 import java.util.Optional;
@@ -49,19 +51,31 @@ public class TasksController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
-        Optional<Task> taskOpt = taskService.getTaskById(id);
-        return taskOpt.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<Task> getTaskById(@PathVariable Long userId, @PathVariable Long id) {
+        return taskService.getTaskByIdForUser(userId, id)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}")
-    public Task updateTask(@PathVariable Long id, @RequestBody Task task) {
-        return taskService.updateTaskFields(id, task);
+    public ResponseEntity<Task> updateTask(@PathVariable Long userId,
+                                           @PathVariable Long id,
+                                           @RequestBody Task task) {
+        try {
+            Task updated = taskService.updateTaskFieldsForUser(userId, id, task);
+            return ResponseEntity.ok(updated);
+        } catch (ForbiddenTaskAccessException ex) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTask(@PathVariable Long id) {
-        taskService.deleteTaskById(id);
+    public ResponseEntity<Void> deleteTask(@PathVariable Long userId, @PathVariable Long id) {
+        try {
+            taskService.deleteTaskByIdForUser(userId, id);
+            return ResponseEntity.noContent().build();
+        } catch (ForbiddenTaskAccessException ex) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
     }
 }

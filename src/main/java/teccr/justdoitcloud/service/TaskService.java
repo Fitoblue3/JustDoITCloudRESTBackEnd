@@ -3,6 +3,7 @@ package teccr.justdoitcloud.service;
 import org.springframework.stereotype.Service;
 import teccr.justdoitcloud.data.Task;
 import teccr.justdoitcloud.data.User;
+import teccr.justdoitcloud.exceptions.ForbiddenTaskAccessException;
 import teccr.justdoitcloud.repository.TaskRepository;
 import teccr.justdoitcloud.service.external.taskgenerator.TaskGenerator;
 
@@ -44,16 +45,20 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public Optional<Task> getTaskById(Long id) {
-        if (id == null || id < 0) {
+    public Optional<Task> getTaskByIdForUser(Long userId, Long id){
+        if (id == null || id < 0 || userId < 0) {
             return Optional.empty();
         }
-        return taskRepository.findById(id);
+        return taskRepository.findById(id)
+                .filter(task -> userId.equals(task.getUserId()));
     }
 
-    public Task updateTaskFields(Long id, Task updatedTask) {
+     public Task updateTaskFieldsForUser(Long userId, Long id, Task updatedTask){
         return taskRepository.findById(id)
                 .map(existingTask -> {
+                    if (!userId.equals(existingTask.getUserId())) {
+                        throw new ForbiddenTaskAccessException("Task does not belong to user: " + userId);
+                    }
                     if (updatedTask.getDescription() != null && !updatedTask.getDescription().trim().isEmpty()) {
                         existingTask.setDescription(updatedTask.getDescription().trim());
                     }
@@ -65,13 +70,14 @@ public class TaskService {
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
     }
 
-    public void deleteTaskById(Long id) {
-        Optional<Task> maybeTask = taskRepository.findById(id);
-        if (maybeTask.isEmpty()) {
-            throw new RuntimeException("Task not found with id: " + id);
+    public void deleteTaskByIdForUser(Long userId, Long id) {
+        Task existingTask = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+
+        if (!userId.equals(existingTask.getUserId())) {
+            throw new ForbiddenTaskAccessException("Task does not belong to user: " + userId);
         }
 
         taskRepository.deleteById(id);
     }
-
 }
